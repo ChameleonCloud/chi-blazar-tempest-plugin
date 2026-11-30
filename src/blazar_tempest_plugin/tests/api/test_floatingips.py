@@ -1,3 +1,4 @@
+from tempest import config
 from tempest.lib import decorators
 from tempest.lib.exceptions import Forbidden
 
@@ -6,9 +7,17 @@ from blazar_tempest_plugin.services.reservation.floatingip_client import (
 )
 from blazar_tempest_plugin.tests.api.base import ReservationApiTest
 
+CONF = config.CONF
+
 
 class TestReservationFloatingIPsApi(ReservationApiTest):
     """Non admin tests for API! That means that these are read-only."""
+
+    @classmethod
+    def skip_checks(cls):
+        super().skip_checks()
+        if not CONF.reservation_feature_enabled.floatingip_plugin:
+            raise cls.skipException("floating IP reservations are not enabled")
 
     @classmethod
     def setup_clients(cls):

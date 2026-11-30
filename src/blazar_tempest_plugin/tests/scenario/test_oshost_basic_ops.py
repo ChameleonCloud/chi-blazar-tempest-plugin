@@ -62,6 +62,12 @@ class TestReservableBaremetalNodeNegative(ReservationScenarioTest):
     UPSTREAM_NO_VALID_HOST_MSG = "No valid host was found. "
 
     @classmethod
+    def skip_checks(cls):
+        super().skip_checks()
+        if not CONF.reservation_feature_enabled.host_plugin:
+            raise cls.skipException("host reservations are not enabled")
+
+    @classmethod
     def setup_clients(cls):
         super().setup_clients()
         cls.alt_leases_client = cls.os_alt.reservation.LeasesClient()

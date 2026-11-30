@@ -1,4 +1,5 @@
 from oslo_serialization import jsonutils as json
+from tempest import config
 from tempest.lib import exceptions as lib_exc
 from tempest.lib.common import rest_client
 
@@ -7,6 +8,8 @@ from blazar_tempest_plugin.services.reservation.hosts_client import (
 )
 from blazar_tempest_plugin.tests.api.base import ReservationApiTest
 
+CONF = config.CONF
+
 
 def _pp(data):
     print(json.dumps(data, indent=2))
@@ -14,6 +17,12 @@ def _pp(data):
 
 class TestReservationHostsApi(ReservationApiTest):
     """Non admin tests for API! That means that these are read-only."""
+
+    @classmethod
+    def skip_checks(cls):
+        super().skip_checks()
+        if not CONF.reservation_feature_enabled.host_plugin:
+            raise cls.skipException("host reservations are not enabled")
 
     @classmethod
     def setup_clients(cls):
