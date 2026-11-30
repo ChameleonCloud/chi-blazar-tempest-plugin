@@ -85,6 +85,7 @@ class TestReservableBaremetalNodeNegative(ReservationScenarioTest):
         instance = self.create_server(**launch_kwargs)
         return instance
 
+    @decorators.attr(type="smoke")
     @decorators.attr(type="negative")
     def test_server_no_hint(self):
         """If configured, ensure instances cannot be launched without a reservation."""
@@ -116,6 +117,7 @@ class TestReservableBaremetalNodeNegative(ReservationScenarioTest):
         self.assertIn("message", instance_fault)
         self.assertEqual(self.CHI_NO_VALID_HOST_MSG, instance_fault["message"])
 
+    @decorators.attr(type="smoke")
     @decorators.attr(type="negative")
     def test_server_invalid_reservation(self):
         """If configured, ensure instances cannot be launched without a reservation."""
@@ -147,6 +149,7 @@ class TestReservableBaremetalNodeNegative(ReservationScenarioTest):
         self.assertIn("message", instance_fault)
         self.assertEqual(self.CHI_NO_VALID_HOST_MSG, instance_fault["message"])
 
+    @decorators.attr(type="smoke")
     @decorators.attr(type="negative")
     def test_server_other_project_reservation(self):
         lease = self._reserve_physical_host(leases_client=self.alt_leases_client)
@@ -179,6 +182,7 @@ class TestReservableBaremetalNodeNegative(ReservationScenarioTest):
         self.assertIn("message", instance_fault)
         self.assertEqual(self.CHI_NO_VALID_HOST_MSG, instance_fault["message"])
 
+    @decorators.attr(type="smoke")
     @decorators.attr(type="negative")
     def test_two_servers_one_reserved(self):
         lease = self._reserve_physical_host()

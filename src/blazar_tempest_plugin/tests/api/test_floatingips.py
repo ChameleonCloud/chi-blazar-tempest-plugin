@@ -26,6 +26,7 @@ class TestReservationFloatingIPsApi(ReservationApiTest):
         cls.client: ReservableFloatingIPsClient
         cls.client = cls.os_primary.reservation.ReservableFloatingIPsClient()
 
+    @decorators.attr(type="smoke")
     @decorators.attr(type=["negative"])
     def test_user_list_floatingips(self):
         """Users should not be permitted to list reservable floating IPs?"""

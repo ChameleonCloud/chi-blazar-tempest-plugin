@@ -16,6 +16,7 @@ class TestLeasesBasic(ReservationApiTest):
         lease_name = self.get_resource_name("-lease")
         self.lease = self.create_test_lease(name=lease_name)
 
+    @decorators.attr(type="smoke")
     def test_list_leases(self):
         leases_body = self.leases_client.list_leases()
         self.assertIn("leases", leases_body)
@@ -27,6 +28,7 @@ class TestLeasesBasic(ReservationApiTest):
         self.assertEqual(self.lease["id"], found_lease["id"])
         self.assertEqual(self.lease["name"], found_lease["name"])
 
+    @decorators.attr(type="smoke")
     def test_show_lease(self):
         """Test to see that a user can look up their own lease by ID."""
 
@@ -52,6 +54,7 @@ class TestLeasesStatus(ReservationApiTest):
     update is unclear.
     """
 
+    @decorators.attr(type="smoke")
     def test_create_show_delete_lease_pending(self):
         """Create a lease with no resouces, well in the future.
         Ensure that create,show,delete works.
@@ -103,6 +106,7 @@ class TestLeasesStatus(ReservationApiTest):
         # we've deleted the lease, attempting to show it now should be a 404
         self.assertRaises(NotFound, self.leases_client.show_lease, lease["id"])
 
+    @decorators.attr(type="smoke")
     def test_create_show_delete_lease_terminated(self):
         lease_name = self.get_resource_name("-lease")
         start_date = "now"
@@ -137,6 +141,7 @@ class TestLeasesHosts(ReservationApiTest):
         if not CONF.reservation_feature_enabled.host_plugin:
             raise cls.skipException("host reservations are not enabled")
 
+    @decorators.attr(type="smoke")
     def test_get_reserved_host_single(self):
         """Test that if lease has reservation for hosts, included hosts can be queried."""
 
