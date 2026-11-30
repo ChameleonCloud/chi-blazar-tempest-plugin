@@ -33,6 +33,10 @@ Ultimately this should be refactored into a fork of the upstream plugin, but the
 ### requires baremetal node
 * Reserve a Node: TestReservableServerBasicOps.test_server_basic_ops
 
+### requires flavor (VM) reservations
+* Reserve a VM by flavor: TestReservableFlavorInstance.test_reservable_flavor_server_basic_ops
+  * enabled by `[reservation-feature-enabled] flavor_instance_plugin` and `[reservation] reservable_vm_flavor`
+
 ### can use VM for speedup
 * Reserve Vlan + Verify
 * Reserve Storage VLAN + verify

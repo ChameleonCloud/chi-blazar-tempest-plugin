@@ -156,9 +156,12 @@ class ReservationScenarioTest(manager.ScenarioTest):
     def _get_flavor_id(self, flavor_name):
         """Get the ID of a flavor by name."""
         flavors = self.flavors_client.list_flavors()["flavors"]
-        return next(
-            f['id'] for f in flavors if f['name'] == flavor_name
+        flavor_id = next(
+            (f['id'] for f in flavors if f['name'] == flavor_name), None
         )
+        if flavor_id is None:
+            self.fail(f"flavor {flavor_name!r} not found")
+        return flavor_id
 
 
 class ReservableNetworkScenarioTest(
