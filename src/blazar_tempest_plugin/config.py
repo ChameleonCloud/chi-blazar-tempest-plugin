@@ -45,6 +45,13 @@ ReservationGroup = [
         help="Node type to use for reservable ARM hosts",
     ),
     cfg.StrOpt(
+        "reservable_vm_flavor",
+        help=(
+            "Name of the VM flavor to reserve via flavor:instance leases "
+            "(e.g. m1.small). Unset skips the flavor reservation scenario."
+        ),
+    ),
+    cfg.StrOpt(
         "device_machine_name",
         default="raspberrypi4-64",
         help="Machine name to use for reservable devices",
