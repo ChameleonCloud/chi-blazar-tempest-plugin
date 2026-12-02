@@ -19,6 +19,12 @@ class TestReservableVlans(ReservableNetworkScenarioTest):
     """
 
     @classmethod
+    def skip_checks(cls):
+        super().skip_checks()
+        if not CONF.reservation_feature_enabled.network_plugin:
+            raise cls.skipException("network reservations are not enabled")
+
+    @classmethod
     def setup_credentials(cls):
         # Create no network resources for these tests.
         cls.set_network_resources()
@@ -86,6 +92,12 @@ class TestStitchableNetwork(TestReservableVlans):
 
 
 class TestStorageNetwork(ReservableNetworkScenarioTest):
+    @classmethod
+    def skip_checks(cls):
+        super().skip_checks()
+        if not CONF.reservation_feature_enabled.network_storage_plugin:
+            raise cls.skipException("storage network reservations are not enabled")
+
     @classmethod
     def setup_credentials(cls):
         # Create no network resources for these tests.

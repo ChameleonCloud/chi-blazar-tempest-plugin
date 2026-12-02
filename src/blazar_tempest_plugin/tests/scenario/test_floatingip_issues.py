@@ -67,6 +67,12 @@ class BaseTestFloatingIpIssues(NetworkScenarioTest):
 class TestFloatingIpIssues(BaseTestFloatingIpIssues):
     credentials = ["primary"]
 
+    @classmethod
+    def skip_checks(cls):
+        super().skip_checks()
+        if not CONF.service_available.nova:
+            raise cls.skipException("Nova is not available.")
+
     def _time_ssh_connection(
         self, ip_address, username, private_key, should_connect=True
     ):

@@ -15,6 +15,7 @@ class TestLeasesMultiUser(ReservationApiTest):
 
         cls.alt_lease_client = cls.os_alt.reservation.LeasesClient()
 
+    @decorators.attr(type="smoke")
     @decorators.attr(type=["negative"])
     def test_show_other_project_lease(self):
         lease_name = self.get_resource_name("-lease")
@@ -26,6 +27,7 @@ class TestLeasesMultiUser(ReservationApiTest):
             lease["id"],
         )
 
+    @decorators.attr(type="smoke")
     @decorators.attr(type=["negative"])
     def test_list_other_project_lease(self):
         """Listing should NOT show the lease, restricted to current project."""
@@ -35,6 +37,7 @@ class TestLeasesMultiUser(ReservationApiTest):
         user2_leases = self.alt_lease_client.list_leases()["leases"]
         self.assertEmpty(user2_leases)
 
+    @decorators.attr(type="smoke")
     @decorators.attr(type=["negative"])
     def test_update_other_project_lease(self):
         lease_name = self.get_resource_name("-lease")
@@ -57,6 +60,7 @@ class TestLeasesMultiUser(ReservationApiTest):
         self.assertEqual(lease["user_id"], get_lease_again["user_id"])
         self.assertEqual(lease["project_id"], get_lease_again["project_id"])
 
+    @decorators.attr(type="smoke")
     @decorators.attr(type=["negative"])
     def test_delete_other_project_lease(self):
         lease_name = self.get_resource_name("-lease")

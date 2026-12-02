@@ -1,4 +1,6 @@
 from oslo_serialization import jsonutils as json
+from tempest import config
+from tempest.lib import decorators
 from tempest.lib import exceptions as lib_exc
 from tempest.lib.common import rest_client
 
@@ -6,6 +8,8 @@ from blazar_tempest_plugin.services.reservation.hosts_client import (
     ReservableHostsClient,
 )
 from blazar_tempest_plugin.tests.api.base import ReservationApiTest
+
+CONF = config.CONF
 
 
 def _pp(data):
@@ -16,16 +20,24 @@ class TestReservationHostsApi(ReservationApiTest):
     """Non admin tests for API! That means that these are read-only."""
 
     @classmethod
+    def skip_checks(cls):
+        super().skip_checks()
+        if not CONF.reservation_feature_enabled.host_plugin:
+            raise cls.skipException("host reservations are not enabled")
+
+    @classmethod
     def setup_clients(cls):
         super().setup_clients()
 
         cls.client: ReservableHostsClient
         cls.client = cls.os_primary.reservation.ReservableHostsClient()
 
+    @decorators.attr(type="smoke")
     def test_list_hosts(self):
         hosts = self.client.list_hosts()
         self.assertIn("hosts", hosts)
 
+    @decorators.attr(type="smoke")
     def test_show_host(self):
         """We can't create a host without admin api, so can't guarantee this test."""
 
@@ -38,6 +50,7 @@ class TestReservationHostsApi(ReservationApiTest):
         found_host = hosts[0]
         host = self.client.show_host(host_id=found_host["id"])
 
+    @decorators.attr(type="smoke")
     def test_list_host_allocations(self):
         hosts = self.client.list_hosts()["hosts"]
         if not hosts:
@@ -46,6 +59,7 @@ class TestReservationHostsApi(ReservationApiTest):
         allocations = self.client.list_host_allocations()
         self.assertIn("allocations", allocations)
 
+    @decorators.attr(type="smoke")
     def test_show_host_allocation(self):
         hosts = self.client.list_hosts()["hosts"]
         if not hosts:
@@ -64,6 +78,7 @@ class TestReservationHostsApi(ReservationApiTest):
         # does NOT equal hypervisor_hostname
         self.assertEqual(found_host["id"], host_alloc["resource_id"])
 
+    @decorators.attr(type="smoke")
     def test_list_host_properties(self):
         properties = self.client.list_host_properties()
         self.assertIn("resource_properties", properties)
