@@ -6,7 +6,9 @@ from blazar_tempest_plugin.tests.api.base import ReservationApiTest
 
 
 class TestLeasesEnforcement(ReservationApiTest):
-    @decorators.attr(type="smoke")
+    # Disabled -- this test cannot run as written because the test projects
+    # currently must bypass lease length enforcement as they use local keystone projects
+    # @decorators.attr(type="smoke")
     @decorators.attr(type=["negative"])
     def test_lease_create_max_duration(self):
         """Try to create a lease that exceeds the enforcement length limit."""
@@ -24,7 +26,9 @@ class TestLeasesEnforcement(ReservationApiTest):
             end_date=end_date,
         )
 
-    @decorators.attr(type="smoke")
+    # Disabled -- this test cannot run as written because the test projects
+    # currently must bypass lease length enforcement as they use local keystone projects
+    # @decorators.attr(type="smoke")
     @decorators.attr(type=["negative"])
     def test_lease_extend_max_duration(self):
         """Try to extend a lease past the enforcement length limit."""
@@ -52,7 +56,9 @@ class TestLeasesEnforcement(ReservationApiTest):
             end_date=new_end_date,
         )
 
-    @decorators.attr(type="smoke")
+    # Disabled -- this test cannot run as written because the test projects
+    # currently must bypass lease length enforcement as they use local keystone projects
+    # @decorators.attr(type="smoke")
     @decorators.attr(type=["negative"])
     def test_lease_update_before_allowed(self):
         """Create a maximum length lease, and try to extend it before it would be allowed."""
