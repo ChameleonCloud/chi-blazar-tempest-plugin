@@ -34,8 +34,10 @@ class TestLeasesMultiUser(ReservationApiTest):
         lease_name = self.get_resource_name("-lease")
         lease = self.create_test_lease(name=lease_name)
 
+        # The alt project may hold leases of its own, so only check that ours
+        # isn't among them.
         user2_leases = self.alt_lease_client.list_leases()["leases"]
-        self.assertEmpty(user2_leases)
+        self.assertNotIn(lease["id"], [other["id"] for other in user2_leases])
 
     @decorators.attr(type="smoke")
     @decorators.attr(type=["negative"])
@@ -53,7 +55,7 @@ class TestLeasesMultiUser(ReservationApiTest):
         )
 
         # ensure the lease name didn't change
-        get_lease_again = self.lease_client.show_lease(lease["id"])["lease"]
+        get_lease_again = self.leases_client.show_lease(lease["id"])["lease"]
         self.assertEqual(lease_name, get_lease_again["name"])
         self.assertEqual(lease["id"], get_lease_again["id"])
         self.assertEqual(lease["status"], get_lease_again["status"])
@@ -71,7 +73,7 @@ class TestLeasesMultiUser(ReservationApiTest):
             self.alt_lease_client.delete_lease,
             lease["id"],
         )
-        get_lease_again = self.lease_client.show_lease(lease["id"])["lease"]
+        get_lease_again = self.leases_client.show_lease(lease["id"])["lease"]
         self.assertEqual(lease_name, get_lease_again["name"])
         self.assertEqual(lease["id"], get_lease_again["id"])
         self.assertEqual(lease["status"], get_lease_again["status"])

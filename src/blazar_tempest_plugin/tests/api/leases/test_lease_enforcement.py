@@ -1,5 +1,5 @@
 from tempest.lib import decorators
-from tempest.lib.exceptions import Forbidden
+from tempest.lib.exceptions import BadRequest, Forbidden
 
 from blazar_tempest_plugin.common import utils
 from blazar_tempest_plugin.tests.api.base import ReservationApiTest
@@ -27,11 +27,13 @@ class TestLeasesEnforcement(ReservationApiTest):
     @decorators.attr(type="smoke")
     @decorators.attr(type=["negative"])
     def test_lease_extend_max_duration(self):
-        """Try to create a lease that exceeds the enforcement length limit."""
+        """Try to extend a lease past the enforcement length limit."""
         lease_name = self.get_resource_name("-lease")
 
+        # End inside the extension window (currently 48h), so the update is
+        # refused for its length rather than for being too early.
         # TODO get lease update window from config
-        end_date = utils.time_offset_to_blazar_string(days=7)
+        end_date = utils.time_offset_to_blazar_string(days=1)
         # Create a lease to start ASAP
         lease = self.create_test_lease(
             name=lease_name,
@@ -42,8 +44,9 @@ class TestLeasesEnforcement(ReservationApiTest):
         # TODO get max lease duration from config
         new_end_date = utils.time_offset_to_blazar_string(days=300)
 
+        # Blazar returns 400 for enforcement failures on update (403 on create)
         self.assertRaises(
-            Forbidden,
+            BadRequest,
             self.leases_client.update_lease,
             lease["id"],
             end_date=new_end_date,
@@ -63,8 +66,9 @@ class TestLeasesEnforcement(ReservationApiTest):
             end_date=end_date,
         )
 
+        # Blazar returns 400 for enforcement failures on update (403 on create)
         self.assertRaises(
-            Forbidden,
+            BadRequest,
             self.leases_client.update_lease,
             lease["id"],
             end_date=new_end_date,

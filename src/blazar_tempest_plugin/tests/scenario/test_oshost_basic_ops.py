@@ -5,6 +5,7 @@ import time
 from oslo_log import log as logging
 from tempest import config
 from tempest.lib import decorators
+from testtools import matchers
 
 from blazar_tempest_plugin.common import exceptions, waiters
 from blazar_tempest_plugin.tests.scenario.base import ReservationScenarioTest
@@ -58,8 +59,9 @@ class TestReservableBaremetalNode(ReservationScenarioTest):
 class TestReservableBaremetalNodeNegative(ReservationScenarioTest):
     credentials = ["primary", "alt"]
 
-    CHI_NO_VALID_HOST_MSG = "No valid host was found. There are not enough hosts available. To troubleshoot, please see bit.ly/faq-instance-failure"
-    UPSTREAM_NO_VALID_HOST_MSG = "No valid host was found. "
+    # Only the prefix is stable. What follows varies by site and release, e.g.
+    # "There are not enough hosts available. ..." or "Scheduling failed: ..."
+    NO_VALID_HOST_PREFIX = "No valid host was found."
 
     @classmethod
     def skip_checks(cls):
@@ -115,7 +117,10 @@ class TestReservableBaremetalNodeNegative(ReservationScenarioTest):
         self.assertIn("code", instance_fault)
         self.assertEqual(500, instance_fault["code"])
         self.assertIn("message", instance_fault)
-        self.assertEqual(self.CHI_NO_VALID_HOST_MSG, instance_fault["message"])
+        self.assertThat(
+            instance_fault["message"],
+            matchers.StartsWith(self.NO_VALID_HOST_PREFIX),
+        )
 
     @decorators.attr(type="smoke")
     @decorators.attr(type="negative")
@@ -147,7 +152,10 @@ class TestReservableBaremetalNodeNegative(ReservationScenarioTest):
         self.assertIn("code", instance_fault)
         self.assertEqual(500, instance_fault["code"])
         self.assertIn("message", instance_fault)
-        self.assertEqual(self.CHI_NO_VALID_HOST_MSG, instance_fault["message"])
+        self.assertThat(
+            instance_fault["message"],
+            matchers.StartsWith(self.NO_VALID_HOST_PREFIX),
+        )
 
     @decorators.attr(type="smoke")
     @decorators.attr(type="negative")
@@ -180,7 +188,10 @@ class TestReservableBaremetalNodeNegative(ReservationScenarioTest):
         self.assertIn("code", instance_fault)
         self.assertEqual(500, instance_fault["code"])
         self.assertIn("message", instance_fault)
-        self.assertEqual(self.CHI_NO_VALID_HOST_MSG, instance_fault["message"])
+        self.assertThat(
+            instance_fault["message"],
+            matchers.StartsWith(self.NO_VALID_HOST_PREFIX),
+        )
 
     @decorators.attr(type="smoke")
     @decorators.attr(type="negative")
@@ -228,4 +239,7 @@ class TestReservableBaremetalNodeNegative(ReservationScenarioTest):
         self.assertIn("code", instance_fault)
         self.assertEqual(500, instance_fault["code"])
         self.assertIn("message", instance_fault)
-        self.assertEqual("No valid host was found. ", instance_fault["message"])
+        self.assertThat(
+            instance_fault["message"],
+            matchers.StartsWith(self.NO_VALID_HOST_PREFIX),
+        )
