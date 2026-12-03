@@ -26,7 +26,9 @@ class TestReservationFloatingIPsApi(ReservationApiTest):
         cls.client: ReservableFloatingIPsClient
         cls.client = cls.os_primary.reservation.ReservableFloatingIPsClient()
 
-    @decorators.attr(type="smoke")
+    # Disabled -- since Blazar 2025.1, project members are allowed to list
+    # reservable floating IPs by default
+    # @decorators.attr(type="smoke")
     @decorators.attr(type=["negative"])
     def test_user_list_floatingips(self):
         """Users should not be permitted to list reservable floating IPs?"""
