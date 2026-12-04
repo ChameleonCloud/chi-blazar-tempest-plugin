@@ -22,11 +22,11 @@ class TestLeasesBasic(ReservationApiTest):
         self.assertIn("leases", leases_body)
         leases = leases_body["leases"]
 
-        self.assertEqual(1, len(leases))
-
-        found_lease = leases[0]
-        self.assertEqual(self.lease["id"], found_lease["id"])
-        self.assertEqual(self.lease["name"], found_lease["name"])
+        # The project may hold other leases (parallel tests, leftovers from
+        # earlier runs), so look for ours instead of counting.
+        found = [lease for lease in leases if lease["id"] == self.lease["id"]]
+        self.assertEqual(1, len(found))
+        self.assertEqual(self.lease["name"], found[0]["name"])
 
     @decorators.attr(type="smoke")
     def test_show_lease(self):
