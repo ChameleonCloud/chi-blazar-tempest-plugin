@@ -25,7 +25,11 @@ class TestReservableBaremetalNode(ReservationScenarioTest):
     2. wait for it to start
     3. create an instance using the reservation
     4. ensure we can ssh to it using a floating ip
-    5. verify the contents of the vendordata endpoint
+    5. delete the lease, and check that Blazar deleted the instance
+
+    Where floating IP reservations are enabled, the lease also reserves a
+    floating IP, the instance uses it for ssh, and step 5 checks that Blazar
+    deleted it too.
 
     Much of the logic is copied from tempest.scenario.test_server_basic_ops
     """
@@ -39,7 +43,12 @@ class TestReservableBaremetalNode(ReservationScenarioTest):
     @decorators.attr(type="smoke")
     @decorators.attr(type="slow")
     def test_reservable_server_basic_ops(self):
-        lease = self._reserve_physical_host()
+        reserve_fip = CONF.reservation_feature_enabled.floatingip_plugin
+        extra_reservations = []
+        if reserve_fip:
+            extra_reservations.append(self._floatingip_reservation_request())
+
+        lease = self._reserve_physical_host(extra_reservations=extra_reservations)
 
         reserved_hosts = self._get_reserved_hosts(lease)
         LOG.info(f"got reserved_hosts {reserved_hosts}")
@@ -47,13 +56,30 @@ class TestReservableBaremetalNode(ReservationScenarioTest):
         reservation_id = self._get_host_reservation(lease)
         LOG.info(f"got reservation id {reservation_id}")
 
-        keypair = self.create_keypair()
-        self.instance = self.create_server(
-            keypair=keypair,
-            wait_until="SSHABLE",
+        server_kwargs = dict(
             scheduler_hints={"reservation": reservation_id},
             flavor=CONF.reservation.reservable_flavor_ref,
         )
+        fip = None
+        if reserve_fip:
+            fip = self._get_reserved_floatingip(lease)
+            self.instance = self._create_server_with_floating_ip(fip, **server_kwargs)
+        else:
+            keypair = self.create_keypair()
+            self.instance = self.create_server(
+                keypair=keypair, wait_until="SSHABLE", **server_kwargs
+            )
+
+        # Delete the lease here rather than leave it to cleanup, which would
+        # delete the server first and so never test Blazar's cleanup.
+        self._delete_lease_and_wait(lease["id"])
+        self._assert_deleted(
+            f"server {self.instance['id']}",
+            self.servers_client.show_server,
+            self.instance["id"],
+        )
+        if fip:
+            self._assert_floatingip_deleted(fip)
 
 
 class TestReservableBaremetalNodeNegative(ReservationScenarioTest):

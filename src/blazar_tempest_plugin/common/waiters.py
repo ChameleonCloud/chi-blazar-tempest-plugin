@@ -5,10 +5,12 @@ import socket
 import urllib3
 
 from oslo_log import log as logging
+from tempest import config
 from tempest.lib import exceptions as lib_exc
 
 from blazar_tempest_plugin.common import exceptions as blazar_exceptions
 
+CONF = config.CONF
 LOG = logging.getLogger(__name__)
 
 
@@ -29,6 +31,49 @@ def wait_for_lease_status(leases_client, lease_id, status):
             raise blazar_exceptions.LeaseErrorException(lease_id)
 
         time.sleep(leases_client.build_interval)
+
+
+def wait_for_lease_deleted(client, lease_id):
+    """Wait until show_lease returns 404, meaning Blazar finished deleting it.
+
+    Blazar soft-deletes a lease only after every reservation's on_end cleanup
+    has run. If a cleanup step fails, the lease goes to ERROR and stays there,
+    so ERROR is reported at once instead of waiting out the timeout.
+
+    Uses [reservation] lease_end_timeout and lease_interval.
+    """
+    timeout = CONF.reservation.lease_end_timeout
+    interval = CONF.reservation.lease_interval
+
+    old_status = None
+    start_time = time.time()
+    while True:
+        try:
+            lease_status = client.show_lease(lease_id)["lease"]["status"]
+        except lib_exc.NotFound:
+            return
+
+        if lease_status != old_status:
+            LOG.info(
+                'Lease %s status "%s" ==> "%s" after %d second wait',
+                lease_id,
+                old_status,
+                lease_status,
+                time.time() - start_time,
+            )
+        if lease_status == "ERROR":
+            raise lib_exc.DeleteErrorException(
+                "Blazar's cleanup (on_end) failed while deleting the lease.",
+                resource_id=lease_id,
+            )
+
+        if time.time() - start_time >= timeout:
+            raise lib_exc.TimeoutException(
+                "Lease %s still exists %d seconds after it was deleted; "
+                "last status was %s" % (lease_id, timeout, lease_status)
+            )
+        old_status = lease_status
+        time.sleep(interval)
 
 
 def wait_for_lease_termination(client, lease_id, ignore_error=False):
