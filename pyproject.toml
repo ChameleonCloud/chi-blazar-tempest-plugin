@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "tempest",
+    "manila-tempest-plugin",
     "zun-tempest-plugin",
     "keystoneauth1",
     "websocket-client",
