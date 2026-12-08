@@ -4,7 +4,9 @@ import time
 
 from oslo_log import log as logging
 from tempest import config
+from tempest.common import waiters as tempest_waiters
 from tempest.lib import decorators
+from tempest.lib.common.utils import test_utils
 from testtools import matchers
 
 from blazar_tempest_plugin.common import exceptions, waiters
@@ -204,6 +206,19 @@ class TestReservableBaremetalNodeNegative(ReservationScenarioTest):
             reservation_id=reservation_id,
             validatable=False,
             wait_until=False,
+        )
+	# we need to ignore errors on delete, since deleting
+	# during "build" will move through error state
+        self.addCleanup(
+            tempest_waiters.wait_for_server_termination,
+            self.servers_client,
+            server1["id"],
+            ignore_error=True,
+        )
+        self.addCleanup(
+            test_utils.call_and_ignore_notfound_exc,
+            self.servers_client.delete_server,
+            server1["id"],
         )
 
         # should succeed, since we have a reservation
