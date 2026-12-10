@@ -13,3 +13,7 @@ class NoValidHostWasFoundException(BuildErrorException):
 
     status_code = 500
     message = "No valid host was found. There are not enough hosts available"
+
+
+class StackBuildErrorException(lib_exc.TempestException):
+    message = "Stack %(stack_id)s reached status %(status)s: %(reason)s"
