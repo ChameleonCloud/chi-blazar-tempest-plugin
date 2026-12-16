@@ -4,6 +4,12 @@ blazar_service_option = cfg.BoolOpt(
     "blazar", default=True, help="Whether or not blazar is expected to be available"
 )
 
+heat_service_option = cfg.BoolOpt(
+    "heat",
+    default=False,
+    help="Whether or not heat (orchestration) is expected to be available",
+)
+
 
 reservation_group = cfg.OptGroup(
     name="reservation", title="Resource reservation service options"
@@ -122,5 +128,37 @@ ImageGroup = [
         "cc_image_tests_skip_test_regex",
         default='',
         help=("Regex for test method names to skip during image tests (e.g. verify_rclone_and_object_store)."),
+    ),
+]
+
+orchestration_group = cfg.OptGroup(
+    name="orchestration", title="Orchestration (Heat) service options"
+)
+
+OrchestrationGroup = [
+    cfg.StrOpt(
+        "catalog_type",
+        default="orchestration",
+        help="Catalog type of the orchestration service",
+    ),
+    cfg.StrOpt(
+        "endpoint_type",
+        default="publicURL",
+        choices=["public", "admin", "internal", "publicURL", "adminURL", "internalURL"],
+        help="The endpoint type to use for the orchestration service.",
+    ),
+    cfg.IntOpt(
+        "build_timeout",
+        help=(
+            "Timeout in seconds to wait for a stack to reach a final status. "
+            "Unset falls back to compute.build_timeout."
+        ),
+    ),
+    cfg.IntOpt(
+        "build_interval",
+        help=(
+            "Time in seconds between stack status checks. "
+            "Unset falls back to compute.build_interval."
+        ),
     ),
 ]

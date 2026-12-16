@@ -205,3 +205,55 @@ def _wait_for_server_scheduling(client, server_id: str):
 
         old_status = server_status
         old_task = server_task
+
+
+def wait_for_stack_status(stacks_client, stack_name, stack_id, status):
+    """Wait for a Heat stack to reach ``status`` (e.g. CREATE_COMPLETE).
+
+    Raises StackBuildErrorException as soon as the stack reports *_FAILED, with
+    Heat's stack_status_reason (which carries the underlying Nova fault).
+    """
+    start = int(time.time())
+    stack = None
+    while int(time.time()) - start < stacks_client.build_timeout:
+        stack = stacks_client.show_stack(stack_name, stack_id)["stack"]
+        current_status = stack["stack_status"]
+        if current_status == status:
+            return stack
+        if current_status.endswith("_FAILED"):
+            raise blazar_exceptions.StackBuildErrorException(
+                stack_id=stack_id,
+                status=current_status,
+                reason=stack.get("stack_status_reason"),
+            )
+        time.sleep(stacks_client.build_interval)
+
+    last_status = stack["stack_status"] if stack else "unknown"
+    raise lib_exc.TimeoutException(
+        f"Stack {stack_id} did not reach {status} within "
+        f"{stacks_client.build_timeout}s (last status: {last_status})"
+    )
+
+
+def wait_for_stack_deletion(stacks_client, stack_name, stack_id):
+    """Wait for a Heat stack to be gone (404) or report DELETE_COMPLETE."""
+    start = int(time.time())
+    while int(time.time()) - start < stacks_client.build_timeout:
+        try:
+            stack = stacks_client.show_stack(stack_name, stack_id)["stack"]
+        except lib_exc.NotFound:
+            return
+        current_status = stack["stack_status"]
+        if current_status == "DELETE_COMPLETE":
+            return
+        if current_status == "DELETE_FAILED":
+            raise blazar_exceptions.StackBuildErrorException(
+                stack_id=stack_id,
+                status=current_status,
+                reason=stack.get("stack_status_reason"),
+            )
+        time.sleep(stacks_client.build_interval)
+
+    raise lib_exc.TimeoutException(
+        f"Stack {stack_id} was not deleted within {stacks_client.build_timeout}s"
+    )
